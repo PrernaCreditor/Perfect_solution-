@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Clock, 
-  Send, 
-  CheckCircle2, 
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Clock,
+  Send,
+  CheckCircle2,
   AlertCircle,
   ArrowLeft
 } from "lucide-react";
@@ -23,7 +23,7 @@ export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState({ type: "", message: "" });
 
-  const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || "";
+  const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || import.meta.env.VITE_WEB3_ACCESS_KEY || "";
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -54,6 +54,7 @@ export default function Contact() {
           name: `${formData.firstName} ${formData.lastName}`,
           email: formData.email,
           message: formData.message,
+          replyto: formData.email,
         }),
       });
 
@@ -75,7 +76,7 @@ export default function Contact() {
     <div className="min-h-screen bg-slate-50">
       {/* Hero Header */}
       <section className="bg-primary pt-20 pb-32 px-6 text-center">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="max-w-4xl mx-auto"
@@ -84,7 +85,7 @@ export default function Contact() {
             Get In <span className="text-secondary">Touch</span>
           </h1>
           <p className="text-blue-100 text-lg md:text-xl max-w-2xl mx-auto font-light">
-            Have a question about our services or need expert guidance? 
+            Have a question about our services or need expert guidance?
             Our team is here to provide the perfect solution.
           </p>
         </motion.div>
@@ -92,10 +93,10 @@ export default function Contact() {
 
       <div className="max-w-7xl mx-auto px-6 -mt-16 pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          
+
           {/* Contact Info Sidebar (4 Cols) */}
           <div className="lg:col-span-4 space-y-6">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               className="bg-white rounded-[2rem] p-8 shadow-xl shadow-slate-200/50 border border-slate-100"
@@ -103,27 +104,27 @@ export default function Contact() {
               <h2 className="text-2xl font-black text-primary uppercase mb-8 border-b border-slate-100 pb-4">
                 Information
               </h2>
-              
+
               <div className="space-y-8">
-                <ContactDetail 
-                  icon={<Mail className="text-secondary" />} 
-                  title="Email Us" 
-                  content="Support (Coming Soon)" 
+                <ContactDetail
+                  icon={<Mail className="text-secondary" />}
+                  title="Email Us"
+                  content="Support (Coming Soon)"
                 />
-                <ContactDetail 
-                  icon={<Phone className="text-secondary" />} 
-                  title="Call Us" 
-                  content="Direct Line (Coming Soon)" 
+                <ContactDetail
+                  icon={<Phone className="text-secondary" />}
+                  title="Call Us"
+                  content="Direct Line (Coming Soon)"
                 />
-                <ContactDetail 
-                  icon={<MapPin className="text-secondary" />} 
-                  title="Visit Office" 
-                  content={<>600 1st Ave, Ste 102 – 2475 <br/> Seattle, WA 98104</>} 
+                <ContactDetail
+                  icon={<MapPin className="text-secondary" />}
+                  title="Visit Office"
+                  content={<>600 1st Ave, Ste 102 – 2475 <br /> Seattle, WA 98104</>}
                 />
               </div>
             </motion.div>
 
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.1 }}
@@ -141,23 +142,22 @@ export default function Contact() {
           </div>
 
           {/* Form Area (8 Cols) */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             className="lg:col-span-8 bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100"
           >
             <div className="p-8 md:p-12">
               <h2 className="text-3xl font-black text-primary uppercase mb-8">Send A Message</h2>
-              
+
               <AnimatePresence mode="wait">
                 {submitStatus.message && (
                   <motion.div
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
-                    className={`mb-8 p-4 rounded-2xl flex items-center gap-3 ${
-                      submitStatus.type === "success" ? "bg-green-50 text-green-700 border border-green-100" : "bg-red-50 text-red-700 border border-red-100"
-                    }`}
+                    className={`mb-8 p-4 rounded-2xl flex items-center gap-3 ${submitStatus.type === "success" ? "bg-green-50 text-green-700 border border-green-100" : "bg-red-50 text-red-700 border border-red-100"
+                      }`}
                   >
                     {submitStatus.type === "success" ? <CheckCircle2 /> : <AlertCircle />}
                     <p className="font-bold uppercase text-sm tracking-wide">{submitStatus.message}</p>
@@ -166,13 +166,16 @@ export default function Contact() {
               </AnimatePresence>
 
               <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Honeypot Field */}
+                <input type="checkbox" name="botcheck" className="hidden" style={{ display: "none" }} />
+
                 <InputGroup label="First Name" id="firstName" value={formData.firstName} onChange={handleChange} required />
                 <InputGroup label="Last Name" id="lastName" value={formData.lastName} onChange={handleChange} required />
-                
+
                 <div className="md:col-span-2">
                   <InputGroup label="Email Address" id="email" type="email" value={formData.email} onChange={handleChange} required />
                 </div>
-                
+
                 <div className="md:col-span-2">
                   <InputGroup label="Subject" id="subject" value={formData.subject} onChange={handleChange} required />
                 </div>

@@ -1,5 +1,7 @@
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import bg from "../assets/buysellhome.jpg";
+import { motion, AnimatePresence } from "framer-motion";
 import {
     Home,
     AlertTriangle,
@@ -12,9 +14,80 @@ import {
     MoreHorizontal,
     CheckCircle,
     MinusCircle,
+    Send,
+    CheckCircle2,
+    AlertCircle
 } from "lucide-react";
 
 export default function HomeHero() {
+    const [formData, setFormData] = useState({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        address: "",
+        city: "",
+        state: "",
+        zip: "",
+        propertyType: "",
+        situation: "",
+        closingDate: "",
+        notes: "",
+    });
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitStatus, setSubmitStatus] = useState({ type: "", message: "" });
+
+    const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || import.meta.env.VITE_WEB3_ACCESS_KEY || "";
+
+    const handleChange = (e) => {
+        const { id, value } = e.target;
+        setFormData((prev) => ({ ...prev, [id]: value }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+        setSubmitStatus({ type: "", message: "" });
+
+        if (!ACCESS_KEY) {
+            setSubmitStatus({
+                type: "error",
+                message: "Configuration Error: Access Key Missing.",
+            });
+            setIsSubmitting(false);
+            return;
+        }
+
+        try {
+            const response = await fetch("https://api.web3forms.com/submit", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify({
+                    access_key: ACCESS_KEY,
+                    subject: `New Cash Offer Inquiry - ${formData.firstName} ${formData.lastName}`,
+                    from_name: "Perfect Solution Properties",
+                    replyto: formData.email,
+                    ...formData,
+                }),
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                setSubmitStatus({ type: "success", message: "Inquiry sent! We'll contact you shortly." });
+                setFormData({
+                    firstName: "", lastName: "", email: "", phone: "", address: "",
+                    city: "", state: "", zip: "", propertyType: "", situation: "",
+                    closingDate: "", notes: ""
+                });
+            } else {
+                setSubmitStatus({ type: "error", message: result.message || "Submission failed." });
+            }
+        } catch (error) {
+            setSubmitStatus({ type: "error", message: "Network error. Please try again." });
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
     return (
         <>
             {/* ================= HERO SECTION ================= */}
@@ -23,11 +96,11 @@ export default function HomeHero() {
                     className="absolute inset-0 bg-cover bg-center"
                     style={{ backgroundImage: `url(${bg})` }}
                 />
-<div className="absolute inset-0 bg-red-900/40" />
+                <div className="absolute inset-0 bg-red-900/40" />
 
                 <div className="relative z-10 max-w-4xl px-6 text-center text-white">
                     <p className="uppercase tracking-widest text-sm mb-4 text-red-200">
-                        DELHI HOMEOWNERS
+                        Chrislarry HOMEOWNERS
                     </p>
 
                     <h1 className="text-4xl md:text-6xl font-extrabold leading-tight mb-6">
@@ -49,65 +122,65 @@ export default function HomeHero() {
                 </div>
             </section>
 
-           {/* ================= TRUSTED BUYER SECTION ================= */}
-<section className="relative py-32 bg-white overflow-hidden">
-  {/* top accent */}
-  <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-red-50 to-white" />
+            {/* ================= TRUSTED BUYER SECTION ================= */}
+            <section className="relative py-32 bg-white overflow-hidden">
+                {/* top accent */}
+                <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-red-50 to-white" />
 
-  <div className="relative max-w-7xl mx-auto px-6 text-center">
-    {/* Heading */}
-    <span className="inline-block mb-4 text-sm tracking-widest uppercase text-red-600 font-semibold">
-      Trusted Local Experts
-    </span>
+                <div className="relative max-w-7xl mx-auto px-6 text-center">
+                    {/* Heading */}
+                    <span className="inline-block mb-4 text-sm tracking-widest uppercase text-red-600 font-semibold">
+                        Trusted Local Experts
+                    </span>
 
-    <h2 className="text-3xl md:text-5xl font-extrabold mb-6 text-black leading-tight">
-      We are Delhi’s Trusted Local <br className="hidden md:block" />
-      Home Buyer
-    </h2>
+                    <h2 className="text-3xl md:text-5xl font-extrabold mb-6 text-black leading-tight">
+                        We are Chrislarry’s Trusted Local <br className="hidden md:block" />
+                        Home Buyer
+                    </h2>
 
-    <p className="text-black/70 max-w-3xl mx-auto mb-24 text-lg leading-relaxed">
-      We buy houses in any condition, in any area, and for any reason. We are the{" "}
-      <span className="text-red-600 font-semibold">easy button</span>{" "}
-      to sell your house fast!
-    </p>
+                    <p className="text-black/70 max-w-3xl mx-auto mb-24 text-lg leading-relaxed">
+                        We buy houses in any condition, in any area, and for any reason. We are the{" "}
+                        <span className="text-red-600 font-semibold">easy button</span>{" "}
+                        to sell your house fast!
+                    </p>
 
-    {/* Cards */}
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12 text-left">
-      {[
-        { icon: <Home />, title: "Inherited Homes", text: "You've inherited a property and you'd prefer cash instead." },
-        { icon: <AlertTriangle />, title: "Foreclosures", text: "Stop or avoid the foreclosure process." },
-        { icon: <Wrench />, title: "Repairs Needed", text: "Homes needing major or minor repairs." },
-        { icon: <Users />, title: "Problem Rentals", text: "Vacant or tenant-occupied properties." },
-        { icon: <Gavel />, title: "Divorce", text: "Sell quickly and divide proceeds fairly." },
-        { icon: <XCircle />, title: "House Won't Sell", text: "Listed before but didn’t sell." },
-        { icon: <PiggyBank />, title: "Tax Issues", text: "Behind on property taxes or liens." },
-        { icon: <MapPin />, title: "Out of State", text: "Sell remotely without travel." },
-        { icon: <MoreHorizontal />, title: "And More", text: "Any situation. Any condition." },
-      ].map((item, i) => (
-        <div
-          key={i}
-          className="group relative bg-white rounded-3xl p-8 shadow-md hover:shadow-2xl transition-all duration-300 border border-gray-100 hover:-translate-y-2"
-        >
-          {/* icon */}
-          <div className="w-14 h-14 mb-6 flex items-center justify-center rounded-2xl border-2 border-red-600 text-red-600 group-hover:bg-red-600 group-hover:text-white transition">
-            {item.icon}
-          </div>
+                    {/* Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12 text-left">
+                        {[
+                            { icon: <Home />, title: "Inherited Homes", text: "You've inherited a property and you'd prefer cash instead." },
+                            { icon: <AlertTriangle />, title: "Foreclosures", text: "Stop or avoid the foreclosure process." },
+                            { icon: <Wrench />, title: "Repairs Needed", text: "Homes needing major or minor repairs." },
+                            { icon: <Users />, title: "Problem Rentals", text: "Vacant or tenant-occupied properties." },
+                            { icon: <Gavel />, title: "Divorce", text: "Sell quickly and divide proceeds fairly." },
+                            { icon: <XCircle />, title: "House Won't Sell", text: "Listed before but didn’t sell." },
+                            { icon: <PiggyBank />, title: "Tax Issues", text: "Behind on property taxes or liens." },
+                            { icon: <MapPin />, title: "Out of State", text: "Sell remotely without travel." },
+                            { icon: <MoreHorizontal />, title: "And More", text: "Any situation. Any condition." },
+                        ].map((item, i) => (
+                            <div
+                                key={i}
+                                className="group relative bg-white rounded-3xl p-8 shadow-md hover:shadow-2xl transition-all duration-300 border border-gray-100 hover:-translate-y-2"
+                            >
+                                {/* icon */}
+                                <div className="w-14 h-14 mb-6 flex items-center justify-center rounded-2xl border-2 border-red-600 text-red-600 group-hover:bg-red-600 group-hover:text-white transition">
+                                    {item.icon}
+                                </div>
 
-          <h3 className="text-xl font-semibold mb-3 text-black">
-            {item.title}
-          </h3>
+                                <h3 className="text-xl font-semibold mb-3 text-black">
+                                    {item.title}
+                                </h3>
 
-          <p className="text-black/70 leading-relaxed">
-            {item.text}
-          </p>
+                                <p className="text-black/70 leading-relaxed">
+                                    {item.text}
+                                </p>
 
-          {/* subtle corner accent */}
-          <div className="absolute inset-x-0 bottom-0 h-1 bg-red-600 scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-b-3xl" />
-        </div>
-      ))}
-    </div>
-  </div>
-</section>
+                                {/* subtle corner accent */}
+                                <div className="absolute inset-x-0 bottom-0 h-1 bg-red-600 scale-x-0 group-hover:scale-x-100 transition-transform origin-left rounded-b-3xl" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
 
 
 
@@ -185,90 +258,64 @@ export default function HomeHero() {
                     </p>
 
                     <div className="bg-white rounded-3xl shadow-2xl p-10 md:p-14 text-left text-black max-w-3xl mx-auto">
-                        <form className="space-y-6">
+                        <AnimatePresence mode="wait">
+                            {submitStatus.message && (
+                                <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: "auto" }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    className={`mb-8 p-4 rounded-xl flex items-center gap-3 ${submitStatus.type === "success" ? "bg-green-50 text-green-700 border border-green-100" : "bg-red-50 text-red-700 border border-red-100"
+                                        }`}
+                                >
+                                    {submitStatus.type === "success" ? <CheckCircle2 /> : <AlertCircle />}
+                                    <p className="font-bold uppercase text-sm tracking-wide">{submitStatus.message}</p>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                            {/* Honeypot Field */}
+                            <input type="checkbox" name="botcheck" className="hidden" style={{ display: "none" }} />
+
                             {/* Name */}
                             <div className="grid md:grid-cols-2 gap-6">
-                                <Input label="First Name*" />
-                                <Input label="Last Name*" />
+                                <Input label="First Name*" id="firstName" value={formData.firstName} onChange={handleChange} required />
+                                <Input label="Last Name*" id="lastName" value={formData.lastName} onChange={handleChange} required />
                             </div>
 
                             {/* Contact */}
                             <div className="grid md:grid-cols-2 gap-6">
-                                <Input label="Email*" type="email" />
-                                <Input label="Phone Number*" />
+                                <Input label="Email*" id="email" type="email" value={formData.email} onChange={handleChange} required />
+                                <Input label="Phone Number*" id="phone" value={formData.phone} onChange={handleChange} required />
                             </div>
 
                             {/* Address */}
                             <div>
-                                <label className="block text-sm font-medium mb-2">
-                                    What is the Property Address?
-                                </label>
-                                <Input label="Address*" />
+                                <Input label="What is the Property Address?*" id="address" value={formData.address} onChange={handleChange} required />
                             </div>
 
                             <div className="grid md:grid-cols-3 gap-6">
-                                <Input label="City*" />
+                                <Input label="City*" id="city" value={formData.city} onChange={handleChange} required />
                                 <Select
                                     label="State*"
+                                    id="state"
+                                    value={formData.state}
+                                    onChange={handleChange}
+                                    required
                                     options={[
-                                        "Alabama",
-                                        "Alaska",
-                                        "Arizona",
-                                        "Arkansas",
-                                        "California",
-                                        "Colorado",
-                                        "Connecticut",
-                                        "Delaware",
-                                        "Florida",
-                                        "Georgia",
-                                        "Hawaii",
-                                        "Idaho",
-                                        "Illinois",
-                                        "Indiana",
-                                        "Iowa",
-                                        "Kansas",
-                                        "Kentucky",
-                                        "Louisiana",
-                                        "Maine",
-                                        "Maryland",
-                                        "Massachusetts",
-                                        "Michigan",
-                                        "Minnesota",
-                                        "Mississippi",
-                                        "Missouri",
-                                        "Montana",
-                                        "Nebraska",
-                                        "Nevada",
-                                        "New Hampshire",
-                                        "New Jersey",
-                                        "New Mexico",
-                                        "New York",
-                                        "North Carolina",
-                                        "North Dakota",
-                                        "Ohio",
-                                        "Oklahoma",
-                                        "Oregon",
-                                        "Pennsylvania",
-                                        "Rhode Island",
-                                        "South Carolina",
-                                        "South Dakota",
-                                        "Tennessee",
-                                        "Texas",
-                                        "Utah",
-                                        "Vermont",
-                                        "Virginia",
-                                        "Washington",
-                                        "West Virginia",
-                                        "Wisconsin",
-                                        "Wyoming",
+                                        "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming",
                                     ]}
                                 />
-                                <Input label="Zip*" />
+                                <Input label="Zip*" id="zip" value={formData.zip} onChange={handleChange} required />
                             </div>
 
                             {/* Property Type */}
                             <Select
                                 label="What Type of Property is This?*"
+                                id="propertyType"
+                                value={formData.propertyType}
+                                onChange={handleChange}
+                                required
                                 options={[
                                     "Single-Family Home",
                                     "Condo",
@@ -281,6 +328,10 @@ export default function HomeHero() {
                             {/* Situation */}
                             <Select
                                 label="What is Your Situation?*"
+                                id="situation"
+                                value={formData.situation}
+                                onChange={handleChange}
+                                required
                                 options={[
                                     "Inherited Home",
                                     "Foreclosure",
@@ -297,6 +348,10 @@ export default function HomeHero() {
                             {/* Closing Date */}
                             <Select
                                 label="What is Your Desired Closing Date?*"
+                                id="closingDate"
+                                value={formData.closingDate}
+                                onChange={handleChange}
+                                required
                                 options={[
                                     "ASAP",
                                     "Within 30 Days",
@@ -311,7 +366,10 @@ export default function HomeHero() {
                                     Any Other Details We Should Know?
                                 </label>
                                 <textarea
+                                    id="notes"
                                     rows="4"
+                                    value={formData.notes}
+                                    onChange={handleChange}
                                     className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-500"
                                 />
                             </div>
@@ -320,9 +378,17 @@ export default function HomeHero() {
                             <div className="text-center pt-4">
                                 <button
                                     type="submit"
-                                    className="bg-red-600 hover:bg-red-700 text-white font-semibold px-10 py-4 rounded-full shadow-lg transition"
+                                    disabled={isSubmitting}
+                                    className="bg-red-600 hover:bg-red-700 text-white font-semibold px-10 py-4 rounded-full shadow-lg transition disabled:opacity-70 flex items-center justify-center gap-2 mx-auto"
                                 >
-                                    Submit
+                                    {isSubmitting ? (
+                                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                    ) : (
+                                        <>
+                                            <span>Submit Inquiry</span>
+                                            <Send size={18} />
+                                        </>
+                                    )}
                                 </button>
                             </div>
                         </form>
@@ -368,26 +434,32 @@ function Step({ number, title, text }) {
     );
 }
 
-function Input({ label, type = "text" }) {
+function Input({ label, id, type = "text", ...props }) {
     return (
         <div>
-            <label className="block text-sm font-medium mb-2">{label}</label>
+            <label className="block text-sm font-medium mb-2" htmlFor={id}>{label}</label>
             <input
+                id={id}
                 type={type}
+                {...props}
                 className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-500"
             />
         </div>
     );
 }
 
-function Select({ label, options }) {
+function Select({ label, id, options, ...props }) {
     return (
         <div>
-            <label className="block text-sm font-medium mb-2">{label}</label>
-            <select className="w-full rounded-lg border border-gray-300 px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
-                <option>Select an option</option>
-                {options.map((item, i) => (
-                    <option key={i}>{item}</option>
+            <label className="block text-sm font-medium mb-2" htmlFor={id}>{label}</label>
+            <select
+                id={id}
+                {...props}
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-red-500"
+            >
+                <option value="">Select an option</option>
+                {options && options.map((item, i) => (
+                    <option key={i} value={item}>{item}</option>
                 ))}
             </select>
         </div>
